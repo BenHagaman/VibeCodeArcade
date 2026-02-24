@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Snake</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="container">
+    <h1>Snake</h1>
+    <div id="scoreboard">
+      <span>Score: <span id="score">0</span></span>
+      <span>Best: <span id="best">0</span></span>
+    </div>
+    <canvas id="gameCanvas" width="400" height="400"></canvas>
+    <div id="overlay" class="visible">
+      <p id="overlay-title">Snake</p>
+      <p id="overlay-msg">Use arrow keys or WASD to move</p>
+      <button id="startBtn">Start Game</button>
+    </div>
+  </div>
+  <script src="game.js"></script>
+</body>
+</html>
