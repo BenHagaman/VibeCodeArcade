@@ -483,6 +483,7 @@ const KEY_MAP = {
 const OPPOSITE = { UP: 'DOWN', DOWN: 'UP', LEFT: 'RIGHT', RIGHT: 'LEFT' };
 
 document.addEventListener('keydown', e => {
+  if (document.activeElement === nameInput) return;
   const mapped = KEY_MAP[e.key];
   if (!mapped) return;
   e.preventDefault();
