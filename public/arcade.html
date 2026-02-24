@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Vibe Code Arcade</title>
+  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="arcade.css" />
+</head>
+<body>
+  <div id="arcade-page">
+    <header id="arcade-header">
+      <h1 id="arcade-title">VIBE CODE ARCADE</h1>
+      <button id="themeBtn">Light Mode</button>
+    </header>
+
+    <div id="game-cards">
+      <div class="game-card">
+        <div class="card-icon">🐍</div>
+        <h2 class="card-title">Snake</h2>
+        <p class="card-desc">Guide the snake, eat the food, don't bite yourself. Earn the Super Saiyan bonus!</p>
+        <p class="card-best">Best: <span class="card-best-score" id="snake-best">—</span></p>
+        <a href="/snake" class="card-btn">Play</a>
+      </div>
+
+      <div class="game-card">
+        <div class="card-icon">🐸</div>
+        <h2 class="card-title">Jumpy Frog</h2>
+        <p class="card-desc">Tap or press Space to flap. Dodge the pipes. How far can you hop?</p>
+        <p class="card-best">Best: <span class="card-best-score" id="frog-best">—</span></p>
+        <a href="/jumpy-frog" class="card-btn">Play</a>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Theme toggle (shared key with snake for consistency)
+    const themeBtn = document.getElementById('themeBtn');
+    const saved = localStorage.getItem('snakeTheme') || 'dark';
+    document.body.dataset.theme = saved;
+    themeBtn.textContent = saved === 'light' ? 'Dark Mode' : 'Light Mode';
+
+    themeBtn.addEventListener('click', () => {
+      const next = document.body.dataset.theme === 'light' ? 'dark' : 'light';
+      document.body.dataset.theme = next;
+      localStorage.setItem('snakeTheme', next);
+      themeBtn.textContent = next === 'light' ? 'Dark Mode' : 'Light Mode';
+    });
+
+    // Best scores from localStorage
+    function topScore(key) {
+      try {
+        const hs = JSON.parse(localStorage.getItem(key) || '[]');
+        return hs.length ? hs[0].score : null;
+      } catch { return null; }
+    }
+
+    const snakeBest = topScore('snakeHighScores');
+    document.getElementById('snake-best').textContent = snakeBest !== null ? snakeBest : '—';
+
+    const frogBest = topScore('jumpy-frogHighScores');
+    document.getElementById('frog-best').textContent = frogBest !== null ? frogBest : '—';
+  </script>
+</body>
+</html>

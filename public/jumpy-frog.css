@@ -1,0 +1,20 @@
+/* ── Jumpy Frog layout overrides ──────────────────── */
+
+/* Canvas is 480px wide; top-scores bar matches */
+#top-scores {
+  width: 480px;
+}
+
+/* Canvas border colour stays accent, size set in HTML */
+#gameCanvas {
+  cursor: pointer;
+}
+
+/* Slightly narrower overlay for 480px canvas */
+#leaderboard {
+  width: 220px;
+}
+
+#overlay-msg {
+  max-width: 220px;
+}

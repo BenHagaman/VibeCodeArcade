@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Jumpy Frog</title>
+  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="jumpy-frog.css" />
+</head>
+<body>
+  <div id="container">
+    <a href="/" class="back-link">← Arcade</a>
+    <h1>Jumpy Frog</h1>
+    <div id="scoreboard">
+      <span>Score: <span id="score">0</span></span>
+      <span>Best: <span id="best">0</span></span>
+      <button id="themeBtn">Light Mode</button>
+    </div>
+    <div id="top-scores"></div>
+    <canvas id="gameCanvas" width="480" height="600"></canvas>
+    <div id="overlay">
+      <div id="leaderboard"></div>
+      <p id="overlay-title">Jumpy Frog</p>
+      <div id="overlay-bottom">
+        <p id="overlay-score"></p>
+        <div id="name-entry">
+          <p class="new-score-label">New High Score!</p>
+          <input id="nameInput" type="text" maxlength="14" placeholder="Enter your name" autocomplete="off"/>
+          <button id="submitNameBtn">Save Score</button>
+        </div>
+        <p id="overlay-msg">Press Space or tap to flap</p>
+        <button id="startBtn">Start Game</button>
+      </div>
+    </div>
+  </div>
+  <script src="jumpy-frog.js"></script>
+</body>
+</html>

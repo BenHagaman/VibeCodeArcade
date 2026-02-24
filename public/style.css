@@ -107,6 +107,20 @@ body.ss-active .goku-img {
   gap: 12px;
 }
 
+/* ── Back link ────────────────────────────────────── */
+.back-link {
+  align-self: flex-start;
+  font-size: 0.85rem;
+  color: var(--text-dim);
+  text-decoration: none;
+  letter-spacing: 0.04em;
+  transition: color 0.2s;
+}
+
+.back-link:hover {
+  color: var(--accent);
+}
+
 h1 {
   font-size: 2.5rem;
   letter-spacing: 0.2em;
@@ -131,18 +145,31 @@ h1 {
 #themeBtn {
   padding: 4px 12px;
   font-size: 0.78rem;
-  background: transparent;
-  color: var(--accent);
-  border: 1px solid var(--accent);
   border-radius: 20px;
   cursor: pointer;
   letter-spacing: 0.05em;
-  transition: background 0.2s, color 0.2s, border-color 0.35s;
+  transition: background 0.2s, color 0.2s, border-color 0.2s;
+  /* dark mode active → button looks like light mode */
+  background: #f2f7f2;
+  color: #2d7a5a;
+  border: 1px solid #2d7a5a;
 }
 
 #themeBtn:hover {
-  background: var(--accent);
-  color: var(--btn-color);
+  background: #2d7a5a;
+  color: #fff;
+}
+
+/* light mode active → button looks like dark mode */
+[data-theme="light"] #themeBtn {
+  background: #0f3460;
+  color: #4ecca3;
+  border: 1px solid #4ecca3;
+}
+
+[data-theme="light"] #themeBtn:hover {
+  background: #4ecca3;
+  color: #0f3460;
 }
 
 /* ── Permanent top scores bar ────────────────────── */

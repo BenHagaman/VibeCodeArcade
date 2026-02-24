@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Snake</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="page">
+  <div class="sponsor-panel">
+    <img src="goku.svg" alt="Goku" class="goku-img"/>
+    <p class="sponsor-text">Sponsored by<br/><strong>Goku</strong></p>
+  </div>
+
+  <div id="container">
+    <a href="/" class="back-link">← Arcade</a>
+    <h1>Snake</h1>
+    <div id="scoreboard">
+      <span>Score: <span id="score">0</span></span>
+      <span>Best: <span id="best">0</span></span>
+      <button id="themeBtn">Super Saiyan</button>
+    </div>
+    <div id="top-scores"></div>
+    <canvas id="gameCanvas" width="600" height="600"></canvas>
+    <div id="overlay">
+      <div id="leaderboard"></div>
+      <p id="overlay-title">Snake</p>
+      <div id="overlay-bottom">
+        <p id="overlay-score"></p>
+        <div id="name-entry">
+          <p class="new-score-label">New High Score!</p>
+          <input id="nameInput" type="text" maxlength="14" placeholder="Enter your name" autocomplete="off"/>
+          <button id="submitNameBtn">Save Score</button>
+        </div>
+        <p id="overlay-msg">Use arrow keys or WASD to move</p>
+        <button id="startBtn">Start Game</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="sponsor-panel">
+    <img src="goku.svg" alt="Goku" class="goku-img goku-flip"/>
+    <p class="sponsor-text">Sponsored by<br/><strong>Goku</strong></p>
+  </div>
+  </div>
+  <script src="game.js"></script>
+</body>
+</html>
