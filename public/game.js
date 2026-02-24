@@ -21,12 +21,28 @@ const COLS = 25;
 const ROWS = 25;
 const CELL = canvas.width / COLS; // 20px
 
-const COLORS = {
-  head: '#4ecca3',
-  body: '#38b28a',
-  food: '#e94560',
-  grid: 'rgba(255,255,255,0.03)',
+const THEMES = {
+  night: {
+    canvasBg: '#0f3460',
+    grid:     'rgba(255,255,255,0.03)',
+    head:     '#4ecca3',
+    body:     '#38b28a',
+    food:     '#e94560',
+    eye:      '#0f3460',
+  },
+  saiyan: {
+    canvasBg: '#0d0900',
+    grid:     'rgba(255,215,0,0.06)',
+    head:     '#ffd700',
+    body:     '#e6a800',
+    food:     '#ff4500',
+    eye:      '#0d0900',
+  },
 };
+
+function getColors() {
+  return THEMES[document.body.dataset.theme] || THEMES.night;
+}
 
 const DIR = {
   UP:    { x: 0,  y: -1 },
@@ -34,6 +50,21 @@ const DIR = {
   LEFT:  { x: -1, y:  0 },
   RIGHT: { x: 1,  y:  0 },
 };
+
+const themeBtn = document.getElementById('themeBtn');
+
+// Load saved theme
+const savedTheme = localStorage.getItem('snakeTheme') || 'night';
+document.body.dataset.theme = savedTheme;
+themeBtn.textContent = savedTheme === 'saiyan' ? 'Night' : 'Super Saiyan';
+
+themeBtn.addEventListener('click', () => {
+  const next = document.body.dataset.theme === 'saiyan' ? 'night' : 'saiyan';
+  document.body.dataset.theme = next;
+  localStorage.setItem('snakeTheme', next);
+  themeBtn.textContent = next === 'saiyan' ? 'Night' : 'Super Saiyan';
+  if (!running) draw();
+});
 
 let snake, direction, nextDirection, food, score, best, gameLoop, running;
 
@@ -102,12 +133,14 @@ function step() {
 }
 
 function draw() {
+  const C = getColors();
+
   // Background
-  ctx.fillStyle = '#0f3460';
+  ctx.fillStyle = C.canvasBg;
   ctx.fillRect(0, 0, canvas.width, canvas.height);
 
   // Grid lines
-  ctx.strokeStyle = COLORS.grid;
+  ctx.strokeStyle = C.grid;
   ctx.lineWidth = 1;
   for (let c = 0; c <= COLS; c++) {
     ctx.beginPath();
@@ -123,7 +156,7 @@ function draw() {
   }
 
   // Food
-  ctx.fillStyle = COLORS.food;
+  ctx.fillStyle = C.food;
   ctx.beginPath();
   ctx.arc(
     food.x * CELL + CELL / 2,
@@ -135,12 +168,12 @@ function draw() {
 
   // Snake
   snake.forEach((seg, i) => {
-    ctx.fillStyle = i === 0 ? COLORS.head : COLORS.body;
+    ctx.fillStyle = i === 0 ? C.head : C.body;
     ctx.fillRect(seg.x * CELL + 1, seg.y * CELL + 1, CELL - 2, CELL - 2);
 
     // Eyes on head
     if (i === 0) {
-      ctx.fillStyle = '#0f3460';
+      ctx.fillStyle = C.eye;
       const eyeSize = 3;
       const offset = 4;
       // Determine eye positions based on direction

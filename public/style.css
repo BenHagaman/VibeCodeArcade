@@ -4,14 +4,37 @@
   padding: 0;
 }
 
+/* ── Theme variables ──────────────────────────────── */
+:root {
+  --page-bg:      #1a1a2e;
+  --canvas-bg:    #0f3460;
+  --accent:       #4ecca3;
+  --accent-dark:  #38b28a;
+  --food:         #e94560;
+  --overlay-bg:   rgba(10, 20, 40, 0.85);
+  --btn-color:    #0f3460;
+}
+
+[data-theme="saiyan"] {
+  --page-bg:      #100d00;
+  --canvas-bg:    #0d0900;
+  --accent:       #ffd700;
+  --accent-dark:  #e6c000;
+  --food:         #ff4500;
+  --overlay-bg:   rgba(20, 15, 0, 0.88);
+  --btn-color:    #0d0900;
+}
+
+/* ── Base ─────────────────────────────────────────── */
 body {
-  background: #1a1a2e;
+  background: var(--page-bg);
   color: #eee;
   font-family: 'Segoe UI', sans-serif;
   display: flex;
   justify-content: center;
   align-items: center;
   min-height: 100vh;
+  transition: background 0.3s;
 }
 
 #page {
@@ -22,6 +45,7 @@ body {
   gap: 32px;
 }
 
+/* ── Sponsor panels ───────────────────────────────── */
 .sponsor-panel {
   display: flex;
   flex-direction: column;
@@ -53,6 +77,7 @@ body {
   letter-spacing: 0.1em;
 }
 
+/* ── Game container ───────────────────────────────── */
 #container {
   display: flex;
   flex-direction: column;
@@ -63,11 +88,14 @@ body {
 h1 {
   font-size: 2.5rem;
   letter-spacing: 0.2em;
-  color: #4ecca3;
+  color: var(--accent);
+  transition: color 0.3s;
 }
 
+/* ── Scoreboard ───────────────────────────────────── */
 #scoreboard {
   display: flex;
+  align-items: center;
   gap: 2rem;
   font-size: 1rem;
   color: #aaa;
@@ -78,14 +106,34 @@ h1 {
   font-weight: bold;
 }
 
-#gameCanvas {
-  display: block;
-  border: 2px solid #4ecca3;
-  background: #0f3460;
-  border-radius: 4px;
-  position: relative;
+#themeBtn {
+  padding: 4px 12px;
+  font-size: 0.78rem;
+  background: transparent;
+  color: var(--accent);
+  border: 1px solid var(--accent);
+  border-radius: 20px;
+  cursor: pointer;
+  letter-spacing: 0.05em;
+  transition: background 0.2s, color 0.2s;
 }
 
+#themeBtn:hover {
+  background: var(--accent);
+  color: var(--btn-color);
+}
+
+/* ── Canvas ───────────────────────────────────────── */
+#gameCanvas {
+  display: block;
+  border: 2px solid var(--accent);
+  background: var(--canvas-bg);
+  border-radius: 4px;
+  position: relative;
+  transition: border-color 0.3s, background 0.3s;
+}
+
+/* ── Overlay ──────────────────────────────────────── */
 #overlay {
   display: none;
   position: absolute;
@@ -93,7 +141,7 @@ h1 {
   left: 0;
   width: 100%;
   height: 100%;
-  background: rgba(10, 20, 40, 0.85);
+  background: var(--overlay-bg);
   flex-direction: column;
   align-items: center;
   justify-content: space-between;
@@ -121,7 +169,8 @@ h1 {
 #overlay-title {
   font-size: 1.8rem;
   font-weight: bold;
-  color: #4ecca3;
+  color: var(--accent);
+  transition: color 0.3s;
 }
 
 #overlay-msg {
@@ -135,16 +184,16 @@ h1 {
   margin-top: 0;
   padding: 10px 28px;
   font-size: 1rem;
-  background: #4ecca3;
-  color: #0f3460;
+  background: var(--accent);
+  color: var(--btn-color);
   border: none;
   border-radius: 4px;
   cursor: pointer;
   font-weight: bold;
   letter-spacing: 0.05em;
-  transition: background 0.2s;
+  transition: background 0.2s, color 0.2s;
 }
 
 #startBtn:hover {
-  background: #38b28a;
+  background: var(--accent-dark);
 }
