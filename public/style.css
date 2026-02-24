@@ -145,6 +145,49 @@ h1 {
   color: var(--btn-color);
 }
 
+/* ── Permanent top scores bar ────────────────────── */
+#top-scores {
+  width: 600px;
+  display: flex;
+  justify-content: space-around;
+  align-items: center;
+  border: 1px solid var(--accent);
+  border-radius: 4px;
+  padding: 10px 20px;
+  background: rgba(0,0,0,0.12);
+  min-height: 46px;
+  transition: border-color 0.35s, background 0.35s;
+}
+
+.ts-entry {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.88rem;
+}
+
+.ts-rank  { font-size: 1rem; flex-shrink: 0; }
+
+.ts-name {
+  color: var(--text-primary);
+  max-width: 110px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ts-score {
+  font-weight: bold;
+  color: var(--accent);
+  flex-shrink: 0;
+}
+
+.ts-empty {
+  color: var(--text-dim);
+  font-size: 0.82rem;
+  font-style: italic;
+}
+
 /* ── Canvas ───────────────────────────────────────── */
 #gameCanvas {
   display: block;

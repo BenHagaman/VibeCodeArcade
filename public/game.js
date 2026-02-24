@@ -43,6 +43,22 @@ function escapeHtml(str) {
 
 const MEDALS = ['🥇', '🥈', '🥉'];
 
+function updateTopScores() {
+  const box = document.getElementById('top-scores');
+  const hs = getHighScores();
+  if (hs.length === 0) {
+    box.innerHTML = '<span class="ts-empty">No high scores yet — be the first!</span>';
+    return;
+  }
+  box.innerHTML = hs.map((e, i) =>
+    `<div class="ts-entry">
+      <span class="ts-rank">${MEDALS[i]}</span>
+      <span class="ts-name">${escapeHtml(e.name)}</span>
+      <span class="ts-score">${e.score}</span>
+    </div>`
+  ).join('');
+}
+
 function renderLeaderboard() {
   const hs = getHighScores();
   if (hs.length === 0) {
@@ -455,6 +471,7 @@ function gameOver() {
 
 function submitHighScore() {
   saveHighScore(nameInput.value, score);
+  updateTopScores();
   nameEntryEl.style.display = 'none';
   startBtn.style.display = 'block';
   startBtn.textContent = 'Play Again';
@@ -502,5 +519,6 @@ document.addEventListener('keydown', e => {
 
 startBtn.addEventListener('click', startGame);
 
-// Show start screen on load
+// Show start screen and populate persistent scores on load
+updateTopScores();
 showStartScreen();
