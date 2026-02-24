@@ -14,6 +14,45 @@ body {
   min-height: 100vh;
 }
 
+#page {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  gap: 32px;
+}
+
+.sponsor-panel {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  width: 150px;
+}
+
+.goku-img {
+  width: 130px;
+  filter: drop-shadow(0 0 12px rgba(255, 160, 0, 0.5));
+}
+
+.goku-flip {
+  transform: scaleX(-1);
+}
+
+.sponsor-text {
+  font-size: 0.85rem;
+  color: #aaa;
+  text-align: center;
+  line-height: 1.5;
+  letter-spacing: 0.03em;
+}
+
+.sponsor-text strong {
+  color: #f5a623;
+  font-size: 1.1rem;
+  letter-spacing: 0.1em;
+}
+
 #container {
   display: flex;
   flex-direction: column;
