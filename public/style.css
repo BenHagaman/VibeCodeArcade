@@ -57,9 +57,16 @@ h1 {
   background: rgba(10, 20, 40, 0.85);
   flex-direction: column;
   align-items: center;
-  justify-content: center;
-  gap: 16px;
+  justify-content: space-between;
+  padding: 40px 20px;
   border-radius: 4px;
+}
+
+#overlay-bottom {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
 }
 
 #overlay.visible {
@@ -86,7 +93,7 @@ h1 {
 }
 
 #startBtn {
-  margin-top: 8px;
+  margin-top: 0;
   padding: 10px 28px;
   font-size: 1rem;
   background: #4ecca3;
