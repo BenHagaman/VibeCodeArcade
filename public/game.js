@@ -437,9 +437,9 @@ function showStartScreen() {
   overlayScore.style.display = 'none';
   overlayMsg.style.display = 'block';
   nameEntryEl.style.display = 'none';
+  leaderboardEl.style.display = 'none';
   startBtn.style.display = 'block';
   startBtn.textContent = 'Start Game';
-  renderLeaderboard();
   overlay.classList.add('visible');
 }
 
