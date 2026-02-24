@@ -8,6 +8,7 @@ const overlay = document.getElementById('overlay');
 const overlayTitle = document.getElementById('overlay-title');
 const overlayMsg = document.getElementById('overlay-msg');
 const startBtn = document.getElementById('startBtn');
+const themeBtn = document.getElementById('themeBtn');
 
 // Wrap canvas so overlay can be positioned absolutely over it
 const container = canvas.parentElement;
@@ -21,8 +22,9 @@ const COLS = 25;
 const ROWS = 25;
 const CELL = canvas.width / COLS;
 
+// Canvas rendering palettes
 const THEMES = {
-  night: {
+  dark: {
     canvasBg: '#0f3460',
     grid:     'rgba(255,255,255,0.03)',
     head:     '#4ecca3',
@@ -30,18 +32,27 @@ const THEMES = {
     food:     '#e94560',
     eye:      '#0f3460',
   },
-  saiyan: {
+  light: {
+    canvasBg: '#d8ede0',
+    grid:     'rgba(0,0,0,0.04)',
+    head:     '#2d7a5a',
+    body:     '#1e5c42',
+    food:     '#e02040',
+    eye:      '#d8ede0',
+  },
+  ss: {
     canvasBg: '#0d0900',
     grid:     'rgba(255,215,0,0.06)',
-    head:     '#3aaa5c',  // Shenron green
+    head:     '#3aaa5c',
     body:     '#267a40',
-    food:     '#ff4500',  // not used directly (dragon balls drawn instead)
+    food:     '#ff4500',
     eye:      '#0d0900',
   },
 };
 
 function getColors() {
-  return THEMES[document.body.dataset.theme] || THEMES.night;
+  if (ssRemaining > 0) return THEMES.ss;
+  return THEMES[document.body.dataset.theme] || THEMES.dark;
 }
 
 const DIR = {
@@ -51,22 +62,24 @@ const DIR = {
   RIGHT: { x: 1,  y:  0 },
 };
 
-const themeBtn = document.getElementById('themeBtn');
-
-// Load saved theme
-const savedTheme = localStorage.getItem('snakeTheme') || 'night';
-document.body.dataset.theme = savedTheme;
-themeBtn.textContent = savedTheme === 'saiyan' ? 'Night' : 'Super Saiyan';
+// ── Theme toggle (dark / light) ──────────────────────────────────────────────
+const rawSaved = localStorage.getItem('snakeTheme') || 'dark';
+// migrate old values from previous theme names
+const savedMode = (rawSaved === 'night' || rawSaved === 'saiyan') ? 'dark' : rawSaved;
+document.body.dataset.theme = savedMode;
+themeBtn.textContent = savedMode === 'light' ? 'Dark Mode' : 'Light Mode';
 
 themeBtn.addEventListener('click', () => {
-  const next = document.body.dataset.theme === 'saiyan' ? 'night' : 'saiyan';
+  const next = document.body.dataset.theme === 'light' ? 'dark' : 'light';
   document.body.dataset.theme = next;
   localStorage.setItem('snakeTheme', next);
-  themeBtn.textContent = next === 'saiyan' ? 'Night' : 'Super Saiyan';
+  themeBtn.textContent = next === 'light' ? 'Dark Mode' : 'Light Mode';
   if (!running) draw();
 });
 
+// ── Game state ───────────────────────────────────────────────────────────────
 let snake, direction, nextDirection, food, score, best, gameLoop, running;
+let ssRemaining = 0;   // how many SS food pickups remain
 
 best = Number(localStorage.getItem('snakeBest') || 0);
 bestEl.textContent = best;
@@ -82,6 +95,8 @@ function init() {
   score = 0;
   scoreEl.textContent = 0;
   running = true;
+  ssRemaining = 0;
+  deactivateSS();
   spawnFood();
 }
 
@@ -104,12 +119,9 @@ function step() {
     y: snake[0].y + direction.y,
   };
 
-  // Wall collision
   if (head.x < 0 || head.x >= COLS || head.y < 0 || head.y >= ROWS) {
     return gameOver();
   }
-
-  // Self collision
   if (snake.some(s => s.x === head.x && s.y === head.y)) {
     return gameOver();
   }
@@ -124,6 +136,16 @@ function step() {
       bestEl.textContent = best;
       localStorage.setItem('snakeBest', best);
     }
+
+    // Super Saiyan trigger: every multiple of 10 → next 3 balls are SS
+    if (score % 10 === 0) {
+      ssRemaining = 3;
+      activateSS();
+    } else if (ssRemaining > 0) {
+      ssRemaining--;
+      if (ssRemaining === 0) deactivateSS();
+    }
+
     spawnFood();
   } else {
     snake.pop();
@@ -132,15 +154,27 @@ function step() {
   draw();
 }
 
+// ── Super Saiyan activate / deactivate ───────────────────────────────────────
+function activateSS() {
+  document.querySelectorAll('.goku-img').forEach(img => { img.src = 'goku-ss.svg'; });
+  document.body.classList.add('ss-active');
+}
+
+function deactivateSS() {
+  document.querySelectorAll('.goku-img').forEach(img => { img.src = 'goku.svg'; });
+  document.body.classList.remove('ss-active');
+}
+
+// ── Drawing ───────────────────────────────────────────────────────────────────
 function draw() {
   const C = getColors();
-  const isSaiyan = document.body.dataset.theme === 'saiyan';
+  const isSS = ssRemaining > 0;
 
   // Background
   ctx.fillStyle = C.canvasBg;
   ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-  // Grid lines
+  // Grid
   ctx.strokeStyle = C.grid;
   ctx.lineWidth = 1;
   for (let c = 0; c <= COLS; c++) {
@@ -157,7 +191,7 @@ function draw() {
   }
 
   // Food
-  if (isSaiyan) {
+  if (isSS) {
     drawDragonBall(food.x, food.y);
   } else {
     ctx.fillStyle = C.food;
@@ -166,20 +200,15 @@ function draw() {
     ctx.fill();
   }
 
-  // Snake body (tail → neck first, head drawn last so whiskers sit on top)
+  // Snake body (tail → neck first; head drawn last so whiskers sit on top)
   for (let i = snake.length - 1; i >= 1; i--) {
     const seg = snake[i];
-    if (isSaiyan) {
-      // Alternating green scales
+    if (isSS) {
       ctx.fillStyle = i % 2 === 0 ? '#267a40' : '#1e6635';
       ctx.fillRect(seg.x * CELL + 1, seg.y * CELL + 1, CELL - 2, CELL - 2);
-      // Scale shine dot
       ctx.fillStyle = 'rgba(100,255,150,0.12)';
       ctx.beginPath();
-      ctx.ellipse(
-        seg.x * CELL + CELL / 2, seg.y * CELL + CELL / 2,
-        CELL * 0.28, CELL * 0.22, 0, 0, Math.PI * 2
-      );
+      ctx.ellipse(seg.x * CELL + CELL / 2, seg.y * CELL + CELL / 2, CELL * 0.28, CELL * 0.22, 0, 0, Math.PI * 2);
       ctx.fill();
     } else {
       ctx.fillStyle = C.body;
@@ -187,8 +216,8 @@ function draw() {
     }
   }
 
-  // Head (last so dragon whiskers paint over the body)
-  if (isSaiyan) {
+  // Head
+  if (isSS) {
     drawDragonHead(snake[0]);
   } else {
     const seg = snake[0];
@@ -213,13 +242,12 @@ function draw() {
   }
 }
 
-// ── Dragon Ball food ─────────────────────────────────────────────────────────
+// ── Dragon Ball food ──────────────────────────────────────────────────────────
 function drawDragonBall(gx, gy) {
   const cx = gx * CELL + CELL / 2;
   const cy = gy * CELL + CELL / 2;
   const r  = CELL / 2 - 1;
 
-  // Orange radial gradient sphere
   const grad = ctx.createRadialGradient(cx - r * 0.35, cy - r * 0.35, r * 0.05, cx, cy, r);
   grad.addColorStop(0,   '#ffe566');
   grad.addColorStop(0.5, '#ff9900');
@@ -229,7 +257,6 @@ function drawDragonBall(gx, gy) {
   ctx.arc(cx, cy, r, 0, Math.PI * 2);
   ctx.fill();
 
-  // 4-pointed red star
   ctx.fillStyle = '#cc0000';
   const outerR = r * 0.40;
   const innerR = r * 0.17;
@@ -245,14 +272,13 @@ function drawDragonBall(gx, gy) {
   ctx.closePath();
   ctx.fill();
 
-  // Specular shine
   ctx.fillStyle = 'rgba(255,255,255,0.38)';
   ctx.beginPath();
   ctx.arc(cx - r * 0.3, cy - r * 0.3, r * 0.22, 0, Math.PI * 2);
   ctx.fill();
 }
 
-// ── Shenron dragon head ──────────────────────────────────────────────────────
+// ── Shenron dragon head ───────────────────────────────────────────────────────
 function drawDragonHead(seg) {
   const x  = seg.x * CELL;
   const y  = seg.y * CELL;
@@ -261,36 +287,29 @@ function drawDragonHead(seg) {
   const dx = direction.x;
   const dy = direction.y;
 
-  // Head block (bright green)
   ctx.fillStyle = '#3aaa5c';
   ctx.fillRect(x + 1, y + 1, CELL - 2, CELL - 2);
 
-  // Snout highlight
   ctx.fillStyle = 'rgba(100,255,150,0.2)';
   ctx.beginPath();
   ctx.ellipse(cx + dx * 4, cy + dy * 4, CELL * 0.28, CELL * 0.22, 0, 0, Math.PI * 2);
   ctx.fill();
 
-  // --- Eyes: glowing yellow with black slit pupils ---
+  // Eyes
   const eyeR = 2.8;
   let e1x, e1y, e2x, e2y;
-
   if (dx !== 0) {
-    // Horizontal movement — eyes top & bottom, pushed toward snout
     e1x = cx + dx * (CELL * 0.18);  e1y = y + 5;
     e2x = cx + dx * (CELL * 0.18);  e2y = y + CELL - 5;
   } else {
-    // Vertical movement — eyes left & right, pushed toward snout
     e1x = x + 5;                    e1y = cy + dy * (CELL * 0.18);
     e2x = x + CELL - 5;             e2y = cy + dy * (CELL * 0.18);
   }
 
-  // Yellow iris
   ctx.fillStyle = '#ffdd00';
   ctx.beginPath(); ctx.arc(e1x, e1y, eyeR, 0, Math.PI * 2); ctx.fill();
   ctx.beginPath(); ctx.arc(e2x, e2y, eyeR, 0, Math.PI * 2); ctx.fill();
 
-  // Black vertical slit pupils
   ctx.fillStyle = '#000';
   if (dx !== 0) {
     ctx.fillRect(e1x - 0.8, e1y - eyeR + 0.5, 1.6, eyeR * 2 - 1);
@@ -300,39 +319,33 @@ function drawDragonHead(seg) {
     ctx.fillRect(e2x - eyeR + 0.5, e2y - 0.8, eyeR * 2 - 1, 1.6);
   }
 
-  // --- Horns: small golden spikes ---
+  // Horns
   ctx.strokeStyle = '#ffd700';
   ctx.lineWidth   = 2;
   ctx.lineCap     = 'round';
-
   if (dx !== 0) {
-    // Horns point upward from top of head
     const hx = cx - dx * 2;
     ctx.beginPath(); ctx.moveTo(hx - 3, y + 2); ctx.lineTo(hx - 5, y - 5); ctx.stroke();
     ctx.beginPath(); ctx.moveTo(hx + 3, y + 2); ctx.lineTo(hx + 5, y - 5); ctx.stroke();
   } else {
-    // Horns point left from left side of head
     const hy = cy - dy * 2;
     ctx.beginPath(); ctx.moveTo(x + 2, hy - 3); ctx.lineTo(x - 5, hy - 5); ctx.stroke();
     ctx.beginPath(); ctx.moveTo(x + 2, hy + 3); ctx.lineTo(x - 5, hy + 5); ctx.stroke();
   }
 
-  // --- Whiskers: two golden curved tendrils extending from snout ---
+  // Whiskers
   ctx.strokeStyle = '#e8d44d';
   ctx.lineWidth   = 1.5;
   ctx.lineCap     = 'round';
-
-  const wLen = CELL * 2.2;  // how far whiskers extend
+  const wLen = CELL * 2.2;
 
   if (dx !== 0) {
     const sx = dx > 0 ? x + CELL - 1 : x + 1;
     const ex = sx + dx * wLen;
-    // Upper whisker
     ctx.beginPath();
     ctx.moveTo(sx, cy - 3);
     ctx.quadraticCurveTo(sx + dx * wLen * 0.45, cy - 9, ex, cy - CELL * 0.65);
     ctx.stroke();
-    // Lower whisker
     ctx.beginPath();
     ctx.moveTo(sx, cy + 3);
     ctx.quadraticCurveTo(sx + dx * wLen * 0.45, cy + 9, ex, cy + CELL * 0.65);
@@ -340,12 +353,10 @@ function drawDragonHead(seg) {
   } else {
     const sy = dy > 0 ? y + CELL - 1 : y + 1;
     const ey = sy + dy * wLen;
-    // Left whisker
     ctx.beginPath();
     ctx.moveTo(cx - 3, sy);
     ctx.quadraticCurveTo(cx - 9, sy + dy * wLen * 0.45, cx - CELL * 0.65, ey);
     ctx.stroke();
-    // Right whisker
     ctx.beginPath();
     ctx.moveTo(cx + 3, sy);
     ctx.quadraticCurveTo(cx + 9, sy + dy * wLen * 0.45, cx + CELL * 0.65, ey);
@@ -353,9 +364,11 @@ function drawDragonHead(seg) {
   }
 }
 
+// ── Game flow ─────────────────────────────────────────────────────────────────
 function gameOver() {
   running = false;
   clearInterval(gameLoop);
+  deactivateSS();
   overlayTitle.textContent = 'Game Over';
   overlayMsg.textContent = `Score: ${score}`;
   startBtn.textContent = 'Play Again';
@@ -370,7 +383,7 @@ function startGame() {
   gameLoop = setInterval(step, 120);
 }
 
-// Controls
+// ── Controls ──────────────────────────────────────────────────────────────────
 const KEY_MAP = {
   ArrowUp:    'UP',   w: 'UP',
   ArrowDown:  'DOWN', s: 'DOWN',
@@ -390,7 +403,6 @@ document.addEventListener('keydown', e => {
     nextDirection = DIR[mapped];
   }
 
-  // Start on first keypress if on start screen
   if (!running && overlay.classList.contains('visible') &&
       overlayTitle.textContent === 'Snake') {
     startGame();

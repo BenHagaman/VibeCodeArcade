@@ -6,35 +6,42 @@
 
 /* ── Theme variables ──────────────────────────────── */
 :root {
+  /* Dark mode (default) */
   --page-bg:      #1a1a2e;
   --canvas-bg:    #0f3460;
   --accent:       #4ecca3;
   --accent-dark:  #38b28a;
-  --food:         #e94560;
   --overlay-bg:   rgba(10, 20, 40, 0.85);
   --btn-color:    #0f3460;
+  --text-primary: #eee;
+  --text-dim:     #aaa;
+  --text-bright:  #fff;
+  --text-overlay: #ccc;
 }
 
-[data-theme="saiyan"] {
-  --page-bg:      #100d00;
-  --canvas-bg:    #0d0900;
-  --accent:       #ffd700;
-  --accent-dark:  #e6c000;
-  --food:         #ff4500;
-  --overlay-bg:   rgba(20, 15, 0, 0.88);
-  --btn-color:    #0d0900;
+[data-theme="light"] {
+  --page-bg:      #f2f7f2;
+  --canvas-bg:    #d8ede0;
+  --accent:       #2d7a5a;
+  --accent-dark:  #1e5c42;
+  --overlay-bg:   rgba(218, 240, 228, 0.93);
+  --btn-color:    #fff;
+  --text-primary: #222;
+  --text-dim:     #556;
+  --text-bright:  #111;
+  --text-overlay: #444;
 }
 
 /* ── Base ─────────────────────────────────────────── */
 body {
   background: var(--page-bg);
-  color: #eee;
+  color: var(--text-primary);
   font-family: 'Segoe UI', sans-serif;
   display: flex;
   justify-content: center;
   align-items: center;
   min-height: 100vh;
-  transition: background 0.3s;
+  transition: background 0.35s, color 0.35s;
 }
 
 #page {
@@ -56,7 +63,22 @@ body {
 
 .goku-img {
   width: 130px;
-  filter: drop-shadow(0 0 12px rgba(255, 160, 0, 0.5));
+  filter: drop-shadow(0 0 10px rgba(255, 160, 0, 0.45));
+  transition: filter 0.4s;
+}
+
+[data-theme="light"] .goku-img {
+  filter: drop-shadow(0 0 8px rgba(0, 80, 40, 0.35));
+}
+
+/* Super Saiyan glow — overrides theme filter */
+body.ss-active .goku-img {
+  animation: ssGlow 0.55s ease-in-out infinite alternate;
+}
+
+@keyframes ssGlow {
+  from { filter: drop-shadow(0 0 10px rgba(255,215,0,0.65)); }
+  to   { filter: drop-shadow(0 0 30px rgba(255,215,0,1.0));  }
 }
 
 .goku-flip {
@@ -65,7 +87,7 @@ body {
 
 .sponsor-text {
   font-size: 0.85rem;
-  color: #aaa;
+  color: var(--text-dim);
   text-align: center;
   line-height: 1.5;
   letter-spacing: 0.03em;
@@ -89,7 +111,7 @@ h1 {
   font-size: 2.5rem;
   letter-spacing: 0.2em;
   color: var(--accent);
-  transition: color 0.3s;
+  transition: color 0.35s;
 }
 
 /* ── Scoreboard ───────────────────────────────────── */
@@ -98,11 +120,11 @@ h1 {
   align-items: center;
   gap: 2rem;
   font-size: 1rem;
-  color: #aaa;
+  color: var(--text-dim);
 }
 
 #scoreboard span span {
-  color: #fff;
+  color: var(--text-bright);
   font-weight: bold;
 }
 
@@ -115,7 +137,7 @@ h1 {
   border-radius: 20px;
   cursor: pointer;
   letter-spacing: 0.05em;
-  transition: background 0.2s, color 0.2s;
+  transition: background 0.2s, color 0.2s, border-color 0.35s;
 }
 
 #themeBtn:hover {
@@ -130,7 +152,7 @@ h1 {
   background: var(--canvas-bg);
   border-radius: 4px;
   position: relative;
-  transition: border-color 0.3s, background 0.3s;
+  transition: border-color 0.35s, background 0.35s;
 }
 
 /* ── Overlay ──────────────────────────────────────── */
@@ -160,7 +182,6 @@ h1 {
   display: flex;
 }
 
-/* Position overlay relative to canvas wrapper */
 #game-wrapper {
   position: relative;
   line-height: 0;
@@ -170,12 +191,12 @@ h1 {
   font-size: 1.8rem;
   font-weight: bold;
   color: var(--accent);
-  transition: color 0.3s;
+  transition: color 0.35s;
 }
 
 #overlay-msg {
   font-size: 0.95rem;
-  color: #ccc;
+  color: var(--text-overlay);
   text-align: center;
   max-width: 260px;
 }
