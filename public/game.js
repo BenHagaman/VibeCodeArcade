@@ -17,8 +17,8 @@ container.insertBefore(wrapper, canvas);
 wrapper.appendChild(canvas);
 wrapper.appendChild(overlay);
 
-const COLS = 20;
-const ROWS = 20;
+const COLS = 25;
+const ROWS = 25;
 const CELL = canvas.width / COLS; // 20px
 
 const COLORS = {
@@ -42,9 +42,9 @@ bestEl.textContent = best;
 
 function init() {
   snake = [
-    { x: 10, y: 10 },
-    { x: 9,  y: 10 },
-    { x: 8,  y: 10 },
+    { x: 12, y: 12 },
+    { x: 11, y: 12 },
+    { x: 10, y: 12 },
   ];
   direction = DIR.RIGHT;
   nextDirection = DIR.RIGHT;
