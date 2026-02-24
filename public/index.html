@@ -21,9 +21,16 @@
       <button id="themeBtn">Super Saiyan</button>
     </div>
     <canvas id="gameCanvas" width="600" height="600"></canvas>
-    <div id="overlay" class="visible">
+    <div id="overlay">
       <p id="overlay-title">Snake</p>
+      <div id="leaderboard"></div>
       <div id="overlay-bottom">
+        <p id="overlay-score"></p>
+        <div id="name-entry">
+          <p class="new-score-label">New High Score!</p>
+          <input id="nameInput" type="text" maxlength="14" placeholder="Enter your name" autocomplete="off"/>
+          <button id="submitNameBtn">Save Score</button>
+        </div>
         <p id="overlay-msg">Use arrow keys or WASD to move</p>
         <button id="startBtn">Start Game</button>
       </div>

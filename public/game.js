@@ -8,7 +8,58 @@ const overlay = document.getElementById('overlay');
 const overlayTitle = document.getElementById('overlay-title');
 const overlayMsg = document.getElementById('overlay-msg');
 const startBtn = document.getElementById('startBtn');
-const themeBtn = document.getElementById('themeBtn');
+const themeBtn       = document.getElementById('themeBtn');
+const overlayScore   = document.getElementById('overlay-score');
+const leaderboardEl  = document.getElementById('leaderboard');
+const nameEntryEl    = document.getElementById('name-entry');
+const nameInput      = document.getElementById('nameInput');
+const submitNameBtn  = document.getElementById('submitNameBtn');
+
+// ── High score helpers ────────────────────────────────────────────────────────
+function getHighScores() {
+  try { return JSON.parse(localStorage.getItem('snakeHighScores') || '[]'); }
+  catch { return []; }
+}
+
+function qualifiesForHighScore(s) {
+  if (s <= 0) return false;
+  const hs = getHighScores();
+  return hs.length < 3 || s > hs[hs.length - 1].score;
+}
+
+function saveHighScore(name, s) {
+  const hs = getHighScores();
+  hs.push({ name: name.trim().slice(0, 14) || 'Anonymous', score: s });
+  hs.sort((a, b) => b.score - a.score);
+  hs.splice(3);
+  localStorage.setItem('snakeHighScores', JSON.stringify(hs));
+}
+
+function escapeHtml(str) {
+  return str.replace(/[&<>"']/g, c =>
+    ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])
+  );
+}
+
+const MEDALS = ['🥇', '🥈', '🥉'];
+
+function renderLeaderboard() {
+  const hs = getHighScores();
+  if (hs.length === 0) {
+    leaderboardEl.style.display = 'none';
+    return;
+  }
+  leaderboardEl.innerHTML =
+    '<p class="lb-title">Top Scores</p>' +
+    hs.map((e, i) =>
+      `<div class="lb-row">
+        <span class="lb-rank">${MEDALS[i]}</span>
+        <span class="lb-name">${escapeHtml(e.name)}</span>
+        <span class="lb-score">${e.score}</span>
+      </div>`
+    ).join('');
+  leaderboardEl.style.display = 'block';
+}
 
 // Wrap canvas so overlay can be positioned absolutely over it
 const container = canvas.parentElement;
@@ -365,15 +416,53 @@ function drawDragonHead(seg) {
 }
 
 // ── Game flow ─────────────────────────────────────────────────────────────────
+function showStartScreen() {
+  overlayTitle.textContent = 'Snake';
+  overlayScore.style.display = 'none';
+  overlayMsg.style.display = 'block';
+  nameEntryEl.style.display = 'none';
+  startBtn.style.display = 'block';
+  startBtn.textContent = 'Start Game';
+  renderLeaderboard();
+  overlay.classList.add('visible');
+}
+
 function gameOver() {
   running = false;
   clearInterval(gameLoop);
   deactivateSS();
+
   overlayTitle.textContent = 'Game Over';
-  overlayMsg.textContent = `Score: ${score}`;
-  startBtn.textContent = 'Play Again';
+  overlayScore.textContent = `Score: ${score}`;
+  overlayScore.style.display = 'block';
+  overlayMsg.style.display = 'none';
+
+  if (qualifiesForHighScore(score)) {
+    leaderboardEl.style.display = 'none';
+    nameEntryEl.style.display = 'flex';
+    startBtn.style.display = 'none';
+    nameInput.value = '';
+    setTimeout(() => nameInput.focus(), 50);
+  } else {
+    nameEntryEl.style.display = 'none';
+    startBtn.style.display = 'block';
+    startBtn.textContent = 'Play Again';
+    renderLeaderboard();
+  }
+
   overlay.classList.add('visible');
 }
+
+function submitHighScore() {
+  saveHighScore(nameInput.value, score);
+  nameEntryEl.style.display = 'none';
+  startBtn.style.display = 'block';
+  startBtn.textContent = 'Play Again';
+  renderLeaderboard();
+}
+
+submitNameBtn.addEventListener('click', submitHighScore);
+nameInput.addEventListener('keydown', e => { if (e.key === 'Enter') submitHighScore(); });
 
 function startGame() {
   overlay.classList.remove('visible');
@@ -404,9 +493,13 @@ document.addEventListener('keydown', e => {
   }
 
   if (!running && overlay.classList.contains('visible') &&
-      overlayTitle.textContent === 'Snake') {
+      overlayTitle.textContent === 'Snake' &&
+      document.activeElement !== nameInput) {
     startGame();
   }
 });
 
 startBtn.addEventListener('click', startGame);
+
+// Show start screen on load
+showStartScreen();
